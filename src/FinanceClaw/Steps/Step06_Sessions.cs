@@ -1,5 +1,5 @@
 using FinanceClaw.Shared;
-using GitHub.Copilot;
+using Microsoft.Copilot;
 
 namespace FinanceClaw.Steps;
 
@@ -11,15 +11,18 @@ namespace FinanceClaw.Steps;
 /// </summary>
 public static class Step06_Sessions
 {
-    public static T Configure<T>(T config) where T : SessionConfigBase
+    public static T Configure<T>(T config) where T : SessionOptionsBase
     {
         Step05_Mcp.Configure(config);
 
-        config.InfiniteSessions = new InfiniteSessionConfig
+        config.State = new SessionStateOptions
         {
-            Enabled = true,
-            BackgroundCompactionThreshold = 0.50, // low on purpose, to see it during the demo
-            BufferExhaustionThreshold = 0.90,
+            InfiniteSessions = new InfiniteSessionConfig
+            {
+                Enabled = true,
+                BackgroundCompactionThreshold = 0.50, // low on purpose, to see it during the demo
+                BufferExhaustionThreshold = 0.90,
+            },
         };
         return config;
     }
@@ -41,8 +44,8 @@ public static class Step06_Sessions
 
         await using var session =
             int.TryParse(Console.ReadLine(), out var pick) && pick >= 1 && pick <= previous.Count
-                ? await client.ResumeSessionAsync(previous[pick - 1].SessionId, Configure(new ResumeSessionConfig()))
-                : await client.CreateSessionAsync(Configure(new SessionConfig
+                ? await client.ResumeSessionAsync(previous[pick - 1].SessionId, Configure(new ResumeSessionOptions()))
+                : await client.CreateSessionAsync(Configure(new CreateSessionOptions
                 {
                     SessionId = $"claw-{DateTime.Now:yyyyMMdd-HHmmss}",
                 }));

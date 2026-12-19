@@ -1,4 +1,4 @@
-using GitHub.Copilot;
+using Microsoft.Copilot;
 
 namespace FinanceClaw.Shared;
 
@@ -10,8 +10,10 @@ public static class ClawClient
     public static string? Model => Environment.GetEnvironmentVariable("CLAW_MODEL");
 
     /// <summary>
-    /// Starts the bundled Copilot runtime (the same engine as Copilot CLI) over stdio.
-    /// Locally it reuses your logged-in Copilot user; in a container pass a token via GITHUB_TOKEN.
+    /// Starts the bundled Copilot runtime (the same engine as Copilot CLI). Since SDK v2 the native
+    /// runtime loads inside this process; set COPILOT_SDK_DEFAULT_CONNECTION=stdio to run it as a
+    /// child process instead. Locally it reuses your logged-in Copilot user; in a container pass a
+    /// token via GITHUB_TOKEN.
     /// </summary>
     public static async Task<CopilotClient> StartAsync()
     {
@@ -20,8 +22,11 @@ public static class ClawClient
 
         var client = new CopilotClient(new CopilotClientOptions
         {
-            WorkingDirectory = Paths.Workspace,
-            GitHubToken = string.IsNullOrEmpty(token) ? null : token,
+            // Required since v2. CodingAgent keeps Copilot CLI's built-in tools (files, shell…);
+            // Empty starts with none, for multi-user hosts that opt into each capability.
+            Mode = CopilotClientMode.CodingAgent,
+            Runtime = RuntimeConnection.ForDefault(),
+            GitHub = new ClientGitHubOptions { Token = string.IsNullOrEmpty(token) ? null : token },
         });
 
         await client.StartAsync();

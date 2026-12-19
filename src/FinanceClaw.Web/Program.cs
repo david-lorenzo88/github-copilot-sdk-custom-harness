@@ -2,7 +2,7 @@ using System.Globalization;
 using FinanceClaw.Shared;
 using FinanceClaw.Tools;
 using FinanceClaw.Web;
-using GitHub.Copilot;
+using Microsoft.Copilot;
 
 LoadDotEnv(Path.Combine(Paths.Root, ".env"));
 

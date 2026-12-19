@@ -5,14 +5,14 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- GHCP001: the Copilot SDK marks permission decisions, BYOK token providers and other APIs as experimental. -->
-    <NoWarn>$(NoWarn);GHCP001</NoWarn>
+    <!-- MCPSDK001: the Copilot SDK marks permission decisions, BYOK token providers and other APIs as experimental. -->
+    <NoWarn>$(NoWarn);MCPSDK001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
-    <PackageReference Include="GitHub.Copilot.SDK" Version="1.0.25" />
-    <PackageReference Include="Microsoft.Agents.AI.GitHub.Copilot" Version="1.27.0" />
+    <PackageReference Include="Microsoft.Copilot.SDK" Version="2.0.16" />
+    <PackageReference Include="Microsoft.Agents.AI.Copilot" Version="1.29.0-preview.261207.1" />
   </ItemGroup>
 
 </Project>

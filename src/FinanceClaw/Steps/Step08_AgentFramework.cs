@@ -1,5 +1,5 @@
 using FinanceClaw.Shared;
-using GitHub.Copilot;
+using Microsoft.Copilot;
 using Microsoft.Agents.AI;
 
 namespace FinanceClaw.Steps;
@@ -16,7 +16,7 @@ public static class Step08_AgentFramework
         var client = await ClawClient.StartAsync();
 
         AIAgent agent = client.AsAIAgent(
-            Step05_Mcp.Configure(new SessionConfig()),
+            Step05_Mcp.Configure(new CreateSessionOptions()),
             ownsClient: true,
             name: "FinanceClaw",
             description: "Personal finance assistant running on the GitHub Copilot engine");

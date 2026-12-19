@@ -1,7 +1,7 @@
 using Azure.Core;
 using Azure.Identity;
 using FinanceClaw.Shared;
-using GitHub.Copilot;
+using Microsoft.Copilot;
 
 namespace FinanceClaw.Steps;
 
@@ -17,21 +17,23 @@ namespace FinanceClaw.Steps;
 /// </summary>
 public static class Step07_ByokFoundry
 {
+    public const string ProviderName = "foundry";
+
     private static readonly string[] CognitiveServicesScope = ["https://cognitiveservices.azure.com/.default"];
 
-    public static T Configure<T>(T config) where T : SessionConfigBase
+    public static T Configure<T>(T config) where T : SessionOptionsBase
     {
         Step05_Mcp.Configure(config);
 
+        // v2 splits BYOK in two: a named connection (endpoint + credentials) and the models it serves.
         var deployment = Required("FOUNDRY_DEPLOYMENT");
-        var provider = new ProviderConfig
+        var provider = new NamedProviderConfig
         {
+            Name = ProviderName,
             Type = "openai",
             WireApi = "responses",
             ModelProvider = "azure_openai",
             BaseUrl = Required("FOUNDRY_OPENAI_ENDPOINT"),
-            ModelId = Environment.GetEnvironmentVariable("FOUNDRY_MODEL") ?? deployment,
-            WireModel = deployment,
         };
 
         if (Environment.GetEnvironmentVariable("FOUNDRY_USE_ENTRA") == "true")
@@ -46,15 +48,28 @@ public static class Step07_ByokFoundry
             provider.ApiKey = Required("FOUNDRY_API_KEY");
         }
 
-        config.Provider = provider;
-        config.Model = deployment;
+        config.Inference = new SessionInferenceOptions
+        {
+            Providers = [provider],
+            Models =
+            [
+                new ProviderModelConfig
+                {
+                    Provider = ProviderName,
+                    Id = deployment,
+                    ModelId = Environment.GetEnvironmentVariable("FOUNDRY_MODEL") ?? deployment,
+                    WireModel = deployment,
+                },
+            ],
+        };
+        config.Model = $"{ProviderName}/{deployment}";
         return config;
     }
 
     public static async Task RunAsync()
     {
         await using var client = await ClawClient.StartAsync();
-        await using var session = await client.CreateSessionAsync(Configure(new SessionConfig()));
+        await using var session = await client.CreateSessionAsync(Configure(new CreateSessionOptions()));
 
         await ConsoleChat.RunAsync(session, "Paso 7 · BYOK con Microsoft Foundry");
     }

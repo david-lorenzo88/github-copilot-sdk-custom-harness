@@ -3,7 +3,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
-# The GitHub.Copilot.SDK package downloads the Copilot runtime for the build RID (linux here).
+# The Microsoft.Copilot.SDK package ships the native Copilot runtime for the build RID (linux here);
+# since v2 it loads in-process, so the image needs no separate runtime process.
 RUN dotnet publish src/FinanceClaw -c Release -o /out/app \
  && dotnet publish src/FinanceClaw.MarketMcp -c Release -o /out/mcp
 

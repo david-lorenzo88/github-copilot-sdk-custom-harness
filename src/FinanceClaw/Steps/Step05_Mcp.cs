@@ -1,5 +1,5 @@
 using FinanceClaw.Shared;
-using GitHub.Copilot;
+using Microsoft.Copilot;
 
 namespace FinanceClaw.Steps;
 
@@ -12,22 +12,25 @@ public static class Step05_Mcp
 {
     public const string ServerKey = "market";
 
-    public static T Configure<T>(T config) where T : SessionConfigBase
+    public static T Configure<T>(T config) where T : SessionOptionsBase
     {
         Step04_SkillsAndAgents.Configure(config);
 
-        config.McpServers = new Dictionary<string, McpServerConfig>
+        config.Mcp = new SessionMcpOptions
         {
-            [ServerKey] = new McpStdioServerConfig
+            Servers = new Dictionary<string, McpServerConfig>
             {
-                Command = "dotnet",
-                Args = [Paths.MarketMcpDll],
-                Tools = ["*"],
+                [ServerKey] = new McpStdioServerConfig
+                {
+                    Command = "dotnet",
+                    Args = [Paths.MarketMcpDll],
+                    Tools = ["*"],
+                },
             },
         };
 
         // The researcher now gets the market data tools too.
-        config.CustomAgents =
+        config.Agents!.Definitions =
         [
             Step04_SkillsAndAgents.CreateResearcher(
                 $"{ServerKey}-get_market_news",
@@ -40,7 +43,7 @@ public static class Step05_Mcp
     public static async Task RunAsync()
     {
         await using var client = await ClawClient.StartAsync();
-        await using var session = await client.CreateSessionAsync(Configure(new SessionConfig()));
+        await using var session = await client.CreateSessionAsync(Configure(new CreateSessionOptions()));
 
         await ConsoleChat.RunAsync(session, "Paso 5 · MCP");
     }

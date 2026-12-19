@@ -16,7 +16,7 @@ Dictionary<string, (string Title, Func<Task> Run)> steps = new()
 var choice = args.FirstOrDefault();
 if (choice is null || !steps.ContainsKey(choice))
 {
-    Ui.Header("Finance Claw · GitHub Copilot SDK para .NET");
+    Ui.Header("Finance Claw · Microsoft Copilot SDK para .NET");
     foreach (var (key, step) in steps)
         Console.WriteLine($"  {key}. {step.Title}");
     Console.Write("\nPaso: ");
