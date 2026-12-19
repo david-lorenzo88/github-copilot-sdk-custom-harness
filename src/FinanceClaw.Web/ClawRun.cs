@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Threading.Channels;
 using FinanceClaw.Shared;
-using GitHub.Copilot;
+using Microsoft.Copilot;
 using Microsoft.Agents.AI;
 
 namespace FinanceClaw.Web;
@@ -39,17 +39,17 @@ public sealed class ClawRun : IAsyncDisposable
 
         if (step == StepCatalog.AgentFrameworkStep)
         {
-            run._agent = client.AsAIAgent(run.Prepare(new SessionConfig()), name: "FinanceClaw");
+            run._agent = client.AsAIAgent(run.Prepare(new CreateSessionOptions()), name: "FinanceClaw");
             run._agentSession = await run._agent.CreateSessionAsync();
         }
         else if (resumeSessionId is not null)
         {
-            run._session = await client.ResumeSessionAsync(resumeSessionId, run.Prepare(new ResumeSessionConfig()));
+            run._session = await client.ResumeSessionAsync(resumeSessionId, run.Prepare(new ResumeSessionOptions()));
             await run.ReplayHistoryAsync();
         }
         else
         {
-            var config = run.Prepare(new SessionConfig());
+            var config = run.Prepare(new CreateSessionOptions());
             if (step == StepCatalog.SessionsStep)
                 config.SessionId = $"claw-{DateTime.Now:yyyyMMdd-HHmmss}";
 
@@ -129,20 +129,20 @@ public sealed class ClawRun : IAsyncDisposable
     }
 
     /// <summary>Same step configuration as the console, with browser approvals and a live event feed on top.</summary>
-    private T Prepare<T>(T config) where T : SessionConfigBase
+    private T Prepare<T>(T config) where T : SessionOptionsBase
     {
         StepCatalog.Configure(Step, config);
 
         var policy = new PermissionPolicy(ConfirmInBrowserAsync);
-        config.OnPermissionRequest = Step switch
+        config.Permissions!.OnRequest = Step switch
         {
             1 => policy.DenyAll,
             2 => policy.TradesOnly,
             _ => policy.Portfolio,
         };
-        config.OnEvent = Render;
+        (config.Events ??= new SessionEventOptions()).OnEvent = Render;
 
-        if (config.Hooks is { } hooks)
+        if (config.Hooks?.Handlers is { } hooks)
             ObserveHooks(hooks);
 
         return config;

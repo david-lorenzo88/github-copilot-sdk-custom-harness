@@ -1,6 +1,6 @@
 using FinanceClaw.Shared;
 using FinanceClaw.Tools;
-using GitHub.Copilot;
+using Microsoft.Copilot;
 
 namespace FinanceClaw.Steps;
 
@@ -14,15 +14,19 @@ public static class Step04_SkillsAndAgents
 {
     public const string ResearcherName = "ticker-researcher";
 
-    public static T Configure<T>(T config) where T : SessionConfigBase
+    public static T Configure<T>(T config) where T : SessionOptionsBase
     {
         Step03_FilesPermissionsHooks.Configure(config);
 
-        config.SkillDirectories = [Paths.Skills];
-        config.CustomAgents = [CreateResearcher()];
+        config.Skills = new SessionSkillOptions
+        {
+            Directories = [Paths.Skills],
+            IncludedBuiltinSkills = [], // only our finance skills, none of Copilot's coding ones
+        };
+        config.Agents = new SessionAgentOptions { Definitions = [CreateResearcher()] };
 
         // Sub-agent hooks run on the parent session.
-        config.Hooks!.OnSubagentStart = (input, _) => Task.FromResult<SubagentStartHookOutput?>(new()
+        config.Hooks!.Handlers!.OnSubagentStart = (input, _) => Task.FromResult<SubagentStartHookOutput?>(new()
         {
             AdditionalContext = "Cite every number you use and say which tool it came from.",
         });
@@ -47,7 +51,7 @@ public static class Step04_SkillsAndAgents
     public static async Task RunAsync()
     {
         await using var client = await ClawClient.StartAsync();
-        await using var session = await client.CreateSessionAsync(Configure(new SessionConfig()));
+        await using var session = await client.CreateSessionAsync(Configure(new CreateSessionOptions()));
 
         await ConsoleChat.RunAsync(session, "Paso 4 · Skills y agentes");
     }

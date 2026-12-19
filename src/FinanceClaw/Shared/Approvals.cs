@@ -1,5 +1,6 @@
-using GitHub.Copilot;
-using GitHub.Copilot.Rpc;
+using System.Collections.Concurrent;
+using Microsoft.Copilot;
+using Microsoft.Copilot.Rpc;
 
 namespace FinanceClaw.Shared;
 
@@ -7,7 +8,7 @@ namespace FinanceClaw.Shared;
 public sealed record ApprovalPrompt(string Kind, string Question, string? Detail = null);
 
 /// <summary>
-/// OnPermissionRequest handlers. The runtime asks before every tool execution;
+/// Permissions.OnRequest handlers. The runtime asks before every tool execution;
 /// we decide by request kind (custom tool, read, write, shell, MCP, URL…).
 /// How a human is asked is up to the host: the console or a browser dialog.
 /// </summary>
@@ -42,7 +43,7 @@ public sealed class PermissionPolicy(Func<ApprovalPrompt, Task<bool>> confirm)
             PermissionRequestShell shell when IsTrustedCommand(shell.FullCommandText)
                 => PermissionDecision.ApproveOnce(),
             PermissionRequestShell shell
-                => await Ask(new("shell", "¿Ejecutar este comando?", shell.FullCommandText), "The user declined the command."),
+                => await AskOnce(shell.ToolCallId, new("shell", "¿Ejecutar este comando?", shell.FullCommandText), "The user declined the command."),
 
             // Read-only MCP tools (annotated by the server) run without asking.
             PermissionRequestMcp { ReadOnly: true } => PermissionDecision.ApproveOnce(),
@@ -65,6 +66,22 @@ public sealed class PermissionPolicy(Func<ApprovalPrompt, Task<bool>> confirm)
 
     private async Task<PermissionDecision> Ask(ApprovalPrompt prompt, string rejection) =>
         await confirm(prompt) ? PermissionDecision.ApproveOnce() : PermissionDecision.Reject(rejection);
+
+    // SDK v2 can check one shell call more than once (e.g. a second, read-only pass over the same
+    // command). A human approves the tool call once; later checks of that call reuse the answer.
+    private readonly ConcurrentDictionary<string, bool> _shellAnswers = new();
+
+    private async Task<PermissionDecision> AskOnce(string? toolCallId, ApprovalPrompt prompt, string rejection)
+    {
+        if (toolCallId is not null && _shellAnswers.TryGetValue(toolCallId, out var earlier))
+            return earlier ? PermissionDecision.ApproveOnce() : PermissionDecision.Reject(rejection);
+
+        var approved = await confirm(prompt);
+        if (toolCallId is not null)
+            _shellAnswers[toolCallId] = approved;
+
+        return approved ? PermissionDecision.ApproveOnce() : PermissionDecision.Reject(rejection);
+    }
 
     /// <summary>Skill scripts we ship, and plain read-only commands with no chaining or redirection.</summary>
     private static bool IsTrustedCommand(string? command)

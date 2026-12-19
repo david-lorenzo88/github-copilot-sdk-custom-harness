@@ -3,7 +3,7 @@
 const I18N = {
   es: {
     locale: "es-ES",
-    "brand.sub": "GitHub Copilot SDK para .NET",
+    "brand.sub": "Microsoft Copilot SDK para .NET",
     "lang.label": "Idioma",
     "hud.engine": "Motor",
     "hud.model": "Modelo",
@@ -72,7 +72,7 @@ const I18N = {
   },
   en: {
     locale: "en-US",
-    "brand.sub": "GitHub Copilot SDK for .NET",
+    "brand.sub": "Microsoft Copilot SDK for .NET",
     "lang.label": "Language",
     "hud.engine": "Engine",
     "hud.model": "Model",

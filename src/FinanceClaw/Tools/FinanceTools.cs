@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using GitHub.Copilot;
+using Microsoft.Copilot;
 using Microsoft.Extensions.AI;
 
 namespace FinanceClaw.Tools;
