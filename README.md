@@ -1,12 +1,12 @@
-# Finance Claw · El motor de GitHub Copilot dentro de tu app
+# Finance Claw · El motor de Copilot dentro de tu app
 
-Demo de la sesión **"El motor de GitHub Copilot dentro de tu app: GitHub Copilot SDK para .NET"**.
+Demo de la sesión **"El motor de Copilot dentro de tu app: Microsoft Copilot SDK para .NET"**.
 
-Reconstruimos el asistente de finanzas personales de la serie oficial
-[Build your own claw](https://devblogs.microsoft.com/agent-framework/build-your-own-claw-and-agent-harness-with-microsoft-agent-framework)
-de Microsoft Agent Framework sobre el motor de Copilot ([`Microsoft.Copilot.SDK`](https://www.nuget.org/packages/Microsoft.Copilot.SDK) 2.x,
-antes `GitHub.Copilot.SDK`).
-Tú pones las herramientas, las reglas y la experiencia; Copilot pone el bucle agéntico.
+Si has usado GitHub Copilot CLI, ya sabes lo que hace: planifica, toca ficheros, lanza comandos y te pregunta antes de hacer algo delicado. El Microsoft Copilot SDK, que hasta hace poco se llamaba GitHub Copilot SDK, te da ese mismo motor dentro de tu aplicación .NET con un solo paquete NuGet ([`Microsoft.Copilot.SDK`](https://www.nuget.org/packages/Microsoft.Copilot.SDK)). Tú decides qué herramientas tiene, qué reglas sigue y cómo se ve. El bucle agéntico lo pone Copilot.
+
+Para verlo en serio, cogemos el asistente de finanzas personales de la serie [Build your own claw](https://devblogs.microsoft.com/agent-framework/build-your-own-claw-and-agent-harness-with-microsoft-agent-framework) de Microsoft Agent Framework y lo rehacemos en directo sobre Copilot, paso a paso. Empezamos con herramientas propias para consultar cotizaciones y lanzar operaciones que esperan tu aprobación. Después le damos acceso a la cartera en ficheros, con permisos y hooks que deciden qué puede hacer, qué se bloquea y qué queda registrado. Le añadimos skills de valoración y riesgo, un agente que investiga valores y un servidor MCP con datos de mercado. Veremos cómo guardar una conversación y retomarla otro día, cómo usar tu propio modelo en Microsoft Foundry (con clave o con Entra ID) y cómo meter el mismo agente en Microsoft Agent Framework.
+
+También hablaremos de lo que no sale en las demos: qué ha cambiado con la versión 2.0 (ahora el runtime vive dentro de tu proceso), cómo se paga todo esto, qué piezas siguen en preview y por qué conviene ejecutar el agente en un contenedor. Y para cerrar, la pregunta de siempre: ¿te quedas con el harness de Copilot o te construyes el tuyo?
 
 > Los datos de mercado son simulados y las operaciones no se envían a ningún bróker.
 
